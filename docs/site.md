@@ -4,15 +4,16 @@ Everything particular to this website. The shared CMS docs in `docs/cms/` are sy
 
 ## Site Details
 
-| Detail              | Value                                                                                                    |
-| ------------------- | -------------------------------------------------------------------------------------------------------- |
-| Website name        | Estudio Castelo                                                                                          |
-| Production URL      | `https://www.estudiocastelo.com`: the exact URL stored in the CMS, no redirect                           |
-| Vercel project      | `estudio-castelo`, in 3DWD's Vercel Pro team                                                             |
-| CMS environment     | production only (`https://api.3dwebdev.com`); no local CMS testing                                       |
-| CMS media folder    | `estudiocastelo`: this site's upload folder in 3DWD's Cloudinary account, given by the CMS               |
-| Static image folder | `estudio_castelo`: the site's own images (`_data/photos.js`: hero, logo), in the same Cloudinary account |
-| Pages               | `/` (hero), `/about`, `/originalArtwork` (CMS gallery); `/featureThree` is an unlinked placeholder       |
+| Detail              | Value                                                                                                              |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Website name        | Estudio Castelo                                                                                                    |
+| Production URL      | `https://www.estudiocastelo.com`: the exact URL stored in the CMS, no redirect                                     |
+| Vercel project      | `estudio-castelo`, in 3DWD's Vercel Pro team                                                                       |
+| CMS environment     | production only (`https://api.3dwebdev.com`); no local CMS testing                                                 |
+| CMS media folder    | `estudiocastelo`: this site's upload folder in 3DWD's Cloudinary account, given by the CMS                         |
+| Static image folder | `estudio_castelo`: the site's own images (`_data/photos.js`: hero, logo), in the same Cloudinary account           |
+| Pages               | `/` (hero), `/about`, `/originalArtwork` (CMS gallery)                                                             |
+| Embeds              | none: the browser loads nothing from another origin, so the Content Security Policy (`next.config.mjs`) lists none |
 
 `next/image` loads only from `3dwd/estudiocastelo/` (production uploads) and `estudio_castelo/` (the site's own images), set in `next.config.mjs`. The base's `3dwd-dev/estudiocastelo/` entry (local CMS testing) and the two gallery crop entries from `docs/cms/galleries.md` are left out on purpose (see Quirks).
 

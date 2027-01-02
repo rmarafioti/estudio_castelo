@@ -17,3 +17,7 @@ A static Next.js site. The Original Artwork gallery is managed by the site owner
 - `npm test` / `npm run test:watch`: Vitest unit tests
 - `npm run lint`: ESLint
 - `npm run format`: Prettier
+
+## CI
+
+Every pull request runs lint, the Prettier check, the tests, the build and `npm audit` (high and critical advisories in production dependencies), and checks that `docs/cms/` matches client-kit.
