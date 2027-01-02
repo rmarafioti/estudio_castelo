@@ -11,8 +11,6 @@ The codebase for Estudio Castelo (`https://www.estudiocastelo.com`), a static we
 - **The CMS** stores the content, serves it from its public API (`GET /api/public/galleries/:slug` for this site), and calls this site's `POST /api/revalidate` whenever something changes.
 - **This repo** renders that content statically and builds every other page of the site.
 
-This repo was built from Rich's frontend scaffold, so it carries scaffold elements that aren't in use yet (see Scaffold elements below).
-
 This site has no login, no database, no user accounts and no user data. Its connection to the CMS is specced in full in `docs/cms/` (the base, `client-website.md`, plus a doc per ability), and what is particular to this site in `docs/site.md`.
 
 Production: this site runs on Vercel at `https://www.estudiocastelo.com`. The CMS API runs at `https://api.3dwebdev.com`.
@@ -44,19 +42,17 @@ root
 │       │   ├── Image_Gallery_Modal.jsx *client: the pop-over viewer (full image, prev/next/close, caption)
 │       │   ├── Fade_In_Section.jsx    *client: fades its children in when visible
 │       │   ├── Responsive_Image_Layout.jsx *the hero's <picture> with desktop and mobile sources
-│       │   ├── Scroll_To_top.jsx      *resets scroll position on route change
-│       │   └── forms/                 *scaffold: Contact_Form.jsx + Form_Modal.jsx (EmailJS), not used on any page yet; Contact_Form.test.jsx
+│       │   └── Scroll_To_top.jsx      *resets scroll position on route change
 │       ├── _data/
 │       │   └── photos.js              *the site's own images (heroPhoto, siteLogo), in the estudio_castelo Cloudinary folder
-│       ├── _hooks/                    *client-only UI hooks, never CMS data (usePhotoGallery, useModal, useVisibility)
-│       ├── _layout/                   *Navbar.jsx and Footer.jsx
+│       ├── _hooks/                    *client-only UI hooks, never CMS data (usePhotoGallery, useVisibility)
+│       ├── _layout/                   *Navbar.jsx and Footer.jsx (the 3D Web Dev credit and the year)
 │       ├── _lib/
 │       │   ├── cmsFetch.js            *the only place the CMS API is called (server-only)
 │       │   └── getGallery.js          *galleries: cmsFetch("/api/public/galleries/:slug", …)
 │       ├── _styling/                  *all module.css files (snake_case names)
 │       ├── about/page.js              *About page
 │       ├── originalArtwork/page.js    *Server Component: getGallery(GALLERY_CODE), hardcoded header, Artwork_Gallery
-│       ├── featureThree/page.js       *scaffold: placeholder page, not linked in the Navbar
 │       ├── api/
 │       │   └── revalidate/
 │       │       └── route.js           *POST only: checks the webhook secret, expires the "cms" tag
@@ -67,19 +63,22 @@ root
 ├── docs/
 │   ├── cms/                           *synced unchanged from client-kit, never edited here
 │   │   ├── client-website.md          *the base: env vars, API, cmsFetch, images, revalidate route, testing
+│   │   ├── contact.md                 *the contact form, sent through the CMS (not used on this site)
+│   │   ├── faqs.md                    *the site owner's FAQs (not used on this site)
 │   │   ├── galleries.md               *getGallery, the gallery shape and the gallery crop entries
-│   │   └── posts.md                   *getPosts, rendering posts, paragraph formatting (not used on this site)
+│   │   ├── posts.md                   *getPosts, rendering posts, paragraph formatting (not used on this site)
+│   │   └── staff-profiles.md          *the site owner's staff profiles (not used on this site)
 │   └── site.md                        *this site's details, the abilities it uses, its quirks
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                     *copied unchanged from client-kit's templates/ci.yml: jobs cms (drift) and check (lint, test)
+│       └── ci.yml                     *copied unchanged from client-kit's templates/ci.yml: jobs cms (drift) and check (lint, Prettier check, test, build, npm audit); actions pinned to a SHA
 ├── .env.example                       *the three HEADLESS_CMS_* names, empty values
 ├── .gitignore                         *create-next-app's, plus !.env.example so the example is committed
 ├── .prettierignore                    *docs/cms/, so npm run format never reformats the synced docs
 ├── .prettierrc
-├── eslint.config.mjs                  *ESLint (Next.js config), run with npm run lint
+├── eslint.config.mjs                  *ESLint (Next.js config, plus a ban on raw HTML), run with npm run lint
 ├── jsconfig.json                      *the `@/*` → `src/*` import alias
-├── next.config.mjs                    *images.remotePatterns: only this site's two Cloudinary folders
+├── next.config.mjs                    *images.remotePatterns: only this site's two Cloudinary folders; the security headers and Content Security Policy
 ├── vitest.config.mjs                  *node environment, @ → src alias, setup file, mocks and stubs reset per test
 ├── CLAUDE.md                          *project context, loaded automatically every session
 └── README.md                          *human-facing overview and local setup
@@ -87,19 +86,9 @@ root
 
 *Folders prefixed with an underscore are excluded from routing. Every tested file has its `*.test.js` next to it (see Unit Tests).
 
-## Scaffold elements
-
-This repo was built from a scaffold repo, so some elements are kept for possible later use even though nothing uses them today. They are not dead code: don't remove them, and don't raise them as dead code in a review, unless Rich asks.
-
-- `_components/forms/` (`Contact_Form.jsx`, `Form_Modal.jsx`), the `useModal` hook and the `NEXT_PUBLIC_EMAILJS_*` vars `Contact_Form` reads. ESLint ignores `forms/` (`eslint.config.mjs`) until it is used.
-- `featureThree/page.js` and its commented-out Navbar link
-- the commented-out `icons` metadata in `layout.js`
-
-When one of them is put into use, finish it (its lint errors, header comment, metadata) and remove it from this list.
-
 ## The CMS Integration
 
-`docs/cms/` is the source of truth for everything between this site and the CMS. Follow it exactly. `client-website.md` is the base (env vars, the API, `cmsFetch()`, images, the revalidate route, the Next.js version check, testing) and is imported above. Each ability has its own doc beside it (`galleries.md`, `posts.md`), read when the work touches that ability. `docs/site.md` says which abilities this site uses (galleries only; `posts.md` doesn't apply here).
+`docs/cms/` is the source of truth for everything between this site and the CMS. Follow it exactly. `client-website.md` is the base (env vars, the API, `cmsFetch()`, images, the revalidate route, the Next.js version check, testing) and is imported above. Each ability has its own doc beside it (`galleries.md`, for example), read when the work touches that ability. `docs/site.md` says which abilities this site uses (galleries only; the other ability docs don't apply here).
 
 - **`docs/cms/` is synced from the client-kit repo and never edited here, not even a typo.** Every client website gets the same copy. Its facts come from the CMS backend's docs, and the backend's Documentation Sync keeps client-kit in step. If something in it looks wrong or out of date, tell Rich, and the backend session fixes it in client-kit.
 - **Sync pull requests:** client-kit's Sync workflow opens a PR from `3dwd-sync[bot]` (branch `3dwd-sync/…`) whenever `docs/cms/` changes. Those PRs auto-merge once CI passes, once Rich turns that on. Every other PR waits for Rich.
@@ -117,6 +106,18 @@ Set up once, then kept:
 - **`src/test/setup.js`:** stubs `server-only`, and sets the three `HEADLESS_CMS_*` vars to undefined in a `beforeEach`, so a real key or secret can never reach a test.
 - **npm warnings:** eslint 10 is newer than the `^9` peer range of some `eslint-config-next` plugins, so npm prints peer warnings; lint runs fine. npm 11 may also warn that `unrs-resolver` has an unapproved postinstall script; that's harmless too.
 
+## Security
+
+- **Security headers** (`next.config.mjs`, on every route): no content-type guessing, no framing by other sites, only the origin sent as referrer to other sites, camera, microphone and location turned off, and HTTPS only for two years. HTTPS only leaves out `includeSubDomains` and `preload`, since the client's domain may have subdomains that aren't ours.
+- **A Content Security Policy** (the same file): the browser loads scripts, styles, fonts and data only from this site, and images only from this site and 3DWD's Cloudinary account. Nothing is framed in either direction, and inline event handlers are blocked. `/_next/image` URLs keep Next.js's own, stricter policy.
+  - **Its limit:** inline scripts are allowed (`'unsafe-inline'`). Next.js puts each page's data, CMS text included, in inline scripts, and a static page can't carry a per-request nonce. Next.js's `experimental.sri` doesn't help (checked in 16.4.6): it only hashes script files. So never rendering CMS text as HTML is the main defence, and the policy limits the damage.
+  - **Development** also allows `'unsafe-eval'` and `ws:`, which React and hot reload need.
+  - **On a Vercel preview,** the policy blocks Vercel's comment toolbar, so its console errors there are expected.
+  - **Adding something that loads from elsewhere:** this site loads nothing from another origin today, so the policy lists none. A map, video, widget, analytics tool or form sent from the browser is blocked until its origin is added. Before adding one, follow `docs/cms/client-website.md` → Security policy, record the origins in the Embeds row of `docs/site.md`, and test it for real. Never a bare `*` or `https:`.
+- **A lint rule against raw HTML** (`eslint.config.mjs`). If the site adds structured data (JSON-LD), one file is exempted from the rule in `eslint.config.mjs`, and it escapes every `<` as `\u003c` in the JSON it writes, since CMS text may be in it.
+- **A dependency check in CI:** `npm audit --omit=dev --audit-level=high`. A new high or critical advisory fails every open PR, sync PRs included, until the package is updated.
+- **GitHub Actions pinned to a full commit SHA,** with the version in a comment, so a moved tag can't change what CI runs. `ci.yml` is never edited here: a pin is updated in client-kit's `templates/ci.yml` (its README says how), then the file is copied.
+
 ## Anti-Patterns to Avoid
 
 **Never call the CMS outside `cmsFetch()`:**
@@ -132,7 +133,7 @@ No `useEffect` or client-side hook that calls the CMS. `cmsFetch()` imports `ser
 Fast static pages and SEO are why this site exists. Don't use `cookies()`, `headers()`, `searchParams`, `cache: "no-store"` or `dynamic = "force-dynamic"` on any page that renders CMS content. After any change to one, confirm in the `next build` output that the page is still ○ or ●, not ƒ.
 
 **Never render CMS text as HTML:**
-CMS text (a caption, for example) is a plain React text node. Never use `dangerouslySetInnerHTML`.
+CMS text (a caption, for example) is a plain React text node. Never use `dangerouslySetInnerHTML`, `innerHTML`, `outerHTML` or `insertAdjacentHTML`: `npm run lint` fails on each (Security).
 
 **Never render an empty field:**
 Optional CMS fields (a gallery image's `caption`, the gallery's `title` and `copy`) may be `null`. Skip them; never render "`null`" or an empty element.
@@ -194,6 +195,7 @@ Keep all code readable and explicit. Comments explain the logic in more abstract
 
 - Anything that writes to the CMS: no forms, admin pages or editing of CMS content. The site owner uses the CMS dashboard.
 - Any CMS endpoint not specced in `docs/cms/`.
+- A contact form, until Rich asks. It then sends through the CMS, from the server (`docs/cms/contact.md`), never through EmailJS or another browser-side service.
 - Login, user accounts, a database, or storing any visitor data.
 - Posts, or a page per gallery image, until Rich asks.
 
@@ -216,14 +218,14 @@ A review is read-only. It produces findings; it never edits code. Fixes are thei
 ### Checklist
 
 1. **Style is consistent** with Code Style above. If two files do the same thing two ways and neither is documented, raise it as a decision.
-2. **No dead code:** unused imports, components, hooks, files, env vars, commented-out code. Scaffold elements (listed above) are exempt.
+2. **No dead code:** unused imports, components, hooks, files, env vars, commented-out code.
 3. **Explicit, then DRY:** extract on the third copy, or the second when the copies could drift.
 4. **Comments are necessary and true**, and every file keeps an accurate header comment.
 5. **Docs match code:** the architecture tree, `docs/site.md`, Progress line, `README.md` and `.env.example` describe what is in the repo.
 6. **The integration still matches `docs/cms/`:** run the "Done when" list of `client-website.md` and of each ability doc this site uses (`galleries.md`) against the code, minus what `docs/site.md` → Quirks says doesn't apply (the crop entries).
-7. **The Anti-Patterns still hold:** `cmsFetch` only, secrets `server-only`, no browser fetch, static CMS pages, no HTML injection, no empty fields, no hardcoded content, no aesthetic styling.
+7. **The Anti-Patterns still hold:** `cmsFetch` only, secrets `server-only`, no browser fetch, static CMS pages, no HTML injection (no `eslint-disable` of that rule), the security headers still sent, no empty fields, no hardcoded content, no aesthetic styling.
 8. **Every CMS state renders:** gallery missing (404 page), images with and without a caption, 1 to 30 images.
-9. **Tooling is clean:** `npm test`, `npm run lint`, `npm run format` (no diff) and `npm run build` pass, with every CMS page static, and the PR's CI (cms and check) is green.
+9. **Tooling is clean:** `npm test`, `npm run lint`, `npm run format` (no diff) and `npm run build` pass, with every CMS page static, and the PR's CI (cms and check, which runs lint, the Prettier check, the tests, the build and `npm audit`) is green.
 
 ### Output
 
@@ -231,16 +233,15 @@ Findings as a list, most important first. Each has: file and line, checklist ite
 
 ## Unit Tests
 
-Vitest, node environment (the contact form test opts into jsdom with a `// @vitest-environment jsdom` comment, using `@testing-library/react`). `npm test` runs the suite once; `npm run test:watch` while working. A failing test blocks a commit the same as a failing build.
+Vitest, node environment. `npm test` runs the suite once; `npm run test:watch` while working. A failing test blocks a commit the same as a failing build.
 
 ### What is tested
 
-The CMS boundary, where a mistake breaks the site silently or leaks a secret, plus the scaffold contact form:
+The CMS boundary, where a mistake breaks the site silently or leaks a secret:
 
 - **`cmsFetch()`:** returns empty when `HEADLESS_CMS_API_URL` is unset, without calling fetch; sends `GET {url}{path}` with `Authorization: Bearer <key>`; passes `next: { tags: ["cms", tag], revalidate: 3600 }`; returns the unwrapped data; returns the `notFound` value on a `404` when one is given, and throws on a `404` when none is; throws on a non-2xx response (`401`, `429`, `500`).
 - **Each `getX()`:** its wiring: the path, its tag, its empty value (and `getGallery`'s `notFound` value).
 - **The revalidate route:** `401` with the documented body for a missing header, a wrong secret, and an unset `HEADLESS_CMS_WEBHOOK_SECRET`; `200` and the cms tag expired for the right secret. For the unset-secret case, send a full `Bearer <secret>`, not `"Bearer "` with nothing after it: header values are trimmed, so it arrives as `"Bearer"` and fails on length alone, and the test would pass even with the guard deleted.
-- **The contact form (`Contact_Form.test.jsx`):** after a successful EmailJS send the success modal shows "Message Sent!" (issue #8: the modal used to crash); a failed send shows the failure message and no modal.
 - **A bug that was fixed:** write the failing test first, then fix the code, so it can't come back.
 
 Don't write a test for: static markup, styling, metadata, a constant, or Next.js behaviour itself. Rendering is checked by hand (see Manual testing).
@@ -251,10 +252,10 @@ Don't write a test for: static markup, styling, metadata, a constant, or Next.js
 - **Arrange → Act → Assert,** separated by a blank line. One behaviour per test.
 - **Test behaviour, not implementation:** assert on what was sent to the CMS (URL, headers, next options) and what came back, or on the route's response, never on internals.
 - **Mock only the edges:**
-  - The network, through `mockFetch` in `src/test/helpers.js`, which replaces the global fetch. No test calls the real CMS or EmailJS (EmailJS sends with fetch, so `mockFetch` covers it).
+  - The network, through `mockFetch` in `src/test/helpers.js`, which replaces the global fetch. No test calls the real CMS.
   - `revalidateTag` from `next/cache` (`vi.mock`), to assert which tag was expired.
   - `server-only`, stubbed in `src/test/setup.js`, because it throws outside a Next.js server build.
-  - Env vars with `vi.stubEnv`, never real values. The real API key and webhook secret never appear in a test; the contact form test stubs the three `NEXT_PUBLIC_EMAILJS_*` vars with fake values.
+  - Env vars with `vi.stubEnv`, never real values. The real API key and webhook secret never appear in a test.
   - Nothing else in our own code is mocked.
 - **Responses come from the contract:** mock bodies use the shapes and messages in `docs/cms/`, copied word for word.
 - **Independent:** mocks and stubbed env vars reset after each test (`vitest.config.mjs`). Tests pass in any order and alone.
@@ -288,6 +289,8 @@ Content created in the CMS for testing belongs to the CMS database. List everyth
 When Rich says to commit, first update the Progress line below to describe the state after the PR merges, on the same branch. After a merge Rich runs `/clear`, so the next task starts from this file and `docs/` alone. Anything worth keeping must be written here first.
 
 ## Progress
+
+Security baseline done (issue #22, `feat/security-baseline`, 1 January 2027), copied from the template (`frontend_scaffold` #46): the security headers, the Content Security Policy with no outside origins, the raw HTML lint rule, and client-kit's current `ci.yml` (Prettier check, build, `npm audit`, pinned actions). See Security above. The unused scaffold is removed, on Rich's call: the EmailJS contact form with its test, hook, styles and packages, the `/featureThree` placeholder (now a 404) and the commented-out code, so the contact form notes in the older entries below are history. A future contact form sends through the CMS. The footer credits 3D Web Dev with a link, worded as on Legacy Tattoo. 16 tests. Checked in Chrome on production and development servers: no policy errors on any page, and injected scripts, inline handlers and outside requests are blocked. Still to do: after the merge, confirm `curl -I https://www.estudiocastelo.com` shows the headers.
 
 Moved to the shared client-kit docs on 11 November (backend `docs/deploy.md` → Onboarding, path B step 4): the old `docs/client-website.md` is gone; the CMS docs are `docs/cms/` (`client-website.md`, `galleries.md`, `posts.md`), synced from client-kit (first sync PR #5) and never edited here, and this site's specifics are in `docs/site.md`. CI (`.github/workflows/ci.yml`, copied from client-kit's `templates/ci.yml`) runs `cms` (drift against client-kit's main, and sync PRs touch only `docs/cms/`) and `check` (Node 24, lint, test). Every snippet in `docs/cms/` that this site uses (`cmsFetch`, `getGallery`) matches its file. Onboarding done (path B steps 5 and 6 complete, 11 November): auto-merge and auto-delete head branches allowed, a ruleset on main requires `cms` and `check`, the Vercel Ignored Build Step skips docs-only changes, and client-kit has auto-merge on for this repo. Still to confirm: the next client-kit `docs/cms/` change opens a sync PR here that merges itself on green CI.
 

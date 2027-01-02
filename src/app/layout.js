@@ -1,3 +1,4 @@
+// The root layout, around every page: the font, the navbar, the footer and the site-wide metadata.
 import { Quicksand } from "next/font/google";
 
 import ScrollToTop from "./_components/Scroll_To_top";
@@ -9,9 +10,6 @@ import "./globals.css";
 export const metadata = {
   title: "Estudio Castelo",
   description: "Artist website",
-  /*icons: {
-    icon: "/favicon.svg",
-  },*/
 };
 
 const quicksand = Quicksand({

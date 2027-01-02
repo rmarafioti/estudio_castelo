@@ -103,26 +103,11 @@ section.visible {
   animation: fadeIn 1s ease-in-out;
 }
 
-/*form {
-  width: 600px;
-  text-align: left;
-}
-
-button {
-  font-family: var(--main-font);
-  padding: 0.5rem;
-  border-radius: 5px;
-  width: 120px;
-}*/
-
 /* responsive */
 @media (max-width: 667px) {
   footer {
     width: 100%;
     font-size: 0.8rem;
-  }
-  form {
-    width: 100%;
   }
   main {
     margin-top: 0rem;

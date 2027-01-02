@@ -31,7 +31,6 @@ export default function Navbar() {
   const links = [
     { href: "/about", label: "About" },
     { href: "/originalArtwork", label: "Original Artwork" },
-    /*{ href: "/featureThree", label: "Three" },*/
   ];
 
   return (
